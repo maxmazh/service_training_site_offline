@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<title>Госавтоинспекция</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<link rel="stylesheet" href="../reset.css">
-<link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="../test-style.css">
+  <meta charset="utf-8">
+  <title>Госавтоинспекция</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="stylesheet" href="../reset.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../test-style.css">
 </head>
 <body>
 <main class="test-main">
@@ -15,7 +15,7 @@
   <!-- ЭКРАН 1: РЕГИСТРАЦИЯ -->
   <div id="screen-reg" class="card">
     <h1 id="test-title">Тест</h1>
-    <img class="img_title" src="../gai/img_gai.jpg" alt="огневая подготовка">
+    <img class="img_title" src="../gai/img_gai.jpg" alt="служебная подготовка">
     <div id="test-instr" class="heading"> <strong>Инструкция</strong> <br><br><b>1. Заполните форму регистрации</b> для прохождения тестирования <br>ФИО вводим полностью, без сокращений
       <br><br>2. Время на выполнения теста <b>20 минут</b> <br><br>3. Оценка <b>удовлетворительно</b> выставляется, если будет дано не менее 16 правильных ответов, иначе <b>неудовлетворительно</b>
       <br><br>4. Повторно проходить тестирование <b>ЗАПРЕЩЕНО</b></div>
@@ -60,30 +60,15 @@
     <div id="result-body"></div>
     <div class="row-buttons">
       <button id="btn-again">Пройти ещё раз</button>
-      <!-- <button id="btn-view-results" class="secondary">Список всех результатов</button> -->
       <a class="btn-home" href="../index.html">На главную</a> 
     </div>
   </div>
 
-  <!-- ЭКРАН 4: СПИСОК РЕЗУЛЬТАТОВ -->
-  <div id="screen-list" class="card hidden">
-    <h1>Результаты тестирования</h1>
-    <div class="muted small-mb">Данные хранятся локально в этом браузере (localStorage).</div>
-    <div class="row-buttons">
-      <button id="btn-back" class="secondary">Назад</button>
-      <button id="btn-export" class="secondary">Скачать CSV</button>
-      <button id="btn-clear" class="danger">Очистить всё</button>
-    </div>
-    <div id="results-table"></div>
-  </div>
-
 </main>
 
-<script src="../firebase-sdk/firebase-app-compat.js"></script>
-<script src="../firebase-sdk/firebase-firestore-compat.js"></script>
-<script src="../firebase.js"></script>
-<script src="test.js"></script>
-<script src="../test-script.js"></script>
+<script type="module" src="../firebase.js"></script>
+<script type="module" src="../supabase.js"></script>
+<script src="../questions-loader.js"></script>
 
 </body>
 </html>

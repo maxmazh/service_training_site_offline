@@ -1,9 +1,54 @@
-
 (function () {
   "use strict";
 
-  var TEST_SLUG = "fire";
-  var TEST_NAME_URL = "Ognevaya-podgotovka";
+  // Определяем адрес страницы
+  var pathname = window.location.pathname;
+
+  var pathParts = pathname
+    .split("/")
+    .filter(Boolean);
+
+  // Убираем index.html
+  if (
+    pathParts.length > 0 &&
+    pathParts[pathParts.length - 1].toLowerCase() === "index.html"
+  ) {
+    pathParts.pop();
+  }
+
+  // Определяем, находится ли страница теста в корне сайта
+  var isRootTestPage =
+    pathParts.length === 0 ||
+    (
+      pathParts.length === 1 &&
+      /\.html$/i.test(pathParts[0])
+    );
+
+  // Определяем slug теста
+  var TEST_SLUG;
+
+  if (isRootTestPage) {
+    if (pathParts.length === 1) {
+      TEST_SLUG = pathParts[0].replace(/\.html$/i, "");
+    } else {
+      TEST_SLUG = "fire";
+    }
+  } else {
+    TEST_SLUG = pathParts[pathParts.length - 1];
+  }
+
+  // Для огневой подготовки сохраняем прежний идентификатор
+  var TEST_NAME_URL = TEST_SLUG === "fire"
+    ? "Ognevaya-podgotovka"
+    : TEST_SLUG;
+
+  // Определяем расположение общего JSON
+  var JSON_FILE_URL = new URL(
+    isRootTestPage
+      ? "tests-import-all.json"
+      : "../tests-import-all.json",
+    window.location.href
+  ).href;
 
   // Настройки локального хранилища
   var DB_NAME = "service-training-tests";
@@ -280,42 +325,57 @@
     };
   }
 
-  // Загрузка данных из JSON
+  // Загрузка данных из общего JSON
   async function loadOfflineData() {
-    var response = await fetch("tests-export.json", {
+    var response = await fetch(JSON_FILE_URL, {
       cache: "no-store"
     });
 
     if (!response.ok) {
       throw new Error(
-        "Не удалось загрузить tests-export.json. HTTP " + response.status
+        "Не удалось загрузить tests-import-all.json. HTTP " +
+        response.status
       );
     }
 
-    var exportData = await response.json();
+    var importData = await response.json();
 
     if (
-      exportData.format_version !== 1 ||
-      !Array.isArray(exportData.tests)
+      importData.format_version !== 1 ||
+      !Array.isArray(importData.tests)
     ) {
-      throw new Error("Неверный формат файла tests-export.json.");
+      throw new Error(
+        "Неверный формат файла tests-import-all.json."
+      );
     }
 
-    var testData = exportData.tests.find(function (test) {
-      return test.slug === TEST_SLUG && test.is_active === true;
+    // Находим нужное направление
+    var testData = importData.tests.find(function (test) {
+      return test.slug === TEST_SLUG &&
+        test.is_active === true;
     });
 
     if (!testData) {
-      throw new Error("Активный тест " + TEST_SLUG + " не найден в JSON.");
+      throw new Error(
+        "Активный тест " + TEST_SLUG +
+        " не найден в tests-import-all.json."
+      );
     }
 
     var groupsData = [];
     var questionsData = [];
     var answersData = [];
 
+    // Преобразуем вложенную структуру общего JSON
+    // в формат, используемый остальным загрузчиком
     (testData.groups || []).forEach(function (group) {
+
+      // Создаём уникальный локальный ID группы
+      var groupId =
+        TEST_SLUG + "_group_" + group.sort_order;
+
       groupsData.push({
-        id: group.id,
+        id: groupId,
         name: group.name,
         sort_order: group.sort_order,
         questions_per_ticket: group.questions_per_ticket
@@ -326,17 +386,29 @@
           return;
         }
 
+        // Уникальный ID вопроса
+        var questionId =
+          TEST_SLUG + "_question_" +
+          group.sort_order + "_" +
+          question.sort_order;
+
         questionsData.push({
-          id: question.id,
-          group_id: group.id,
+          id: questionId,
+          group_id: groupId,
           question_text: question.question_text,
           sort_order: question.sort_order
         });
 
         (question.answers || []).forEach(function (answer) {
+
+          // Уникальный ID варианта ответа
+          var answerId =
+            questionId + "_answer_" +
+            answer.sort_order;
+
           answersData.push({
-            id: answer.id,
-            question_id: question.id,
+            id: answerId,
+            question_id: questionId,
             answer_text: answer.answer_text,
             is_correct: answer.is_correct,
             sort_order: answer.sort_order
@@ -346,7 +418,15 @@
     });
 
     if (!groupsData.length) {
-      throw new Error("В JSON не найдены группы вопросов.");
+      throw new Error(
+        "В JSON не найдены группы вопросов."
+      );
+    }
+
+    if (!questionsData.length) {
+      throw new Error(
+        "В JSON не найдены активные вопросы."
+      );
     }
 
     return {
@@ -483,7 +563,7 @@
   function launchTest() {
     var script = document.createElement("script");
 
-    script.src = "test-script.js";
+    script.src = "../test-script.js" || "test-script.js";
 
     script.onerror = function () {
       showError("Не удалось загрузить test-script.js.");
