@@ -1,14 +1,10 @@
 (function () {
   "use strict";
 
-  // Определяем адрес страницы
+  // Определяем текущую страницу
   var pathname = window.location.pathname;
+  var pathParts = pathname.split("/").filter(Boolean);
 
-  var pathParts = pathname
-    .split("/")
-    .filter(Boolean);
-
-  // Убираем index.html
   if (
     pathParts.length > 0 &&
     pathParts[pathParts.length - 1].toLowerCase() === "index.html"
@@ -16,37 +12,102 @@
     pathParts.pop();
   }
 
-  // Определяем, находится ли страница теста в корне сайта
+  var isServiceTestPage =
+    pathParts.length === 1 &&
+    pathParts[0].toLowerCase() === "service-test.html";
+
   var isRootTestPage =
     pathParts.length === 0 ||
-    (
-      pathParts.length === 1 &&
-      /\.html$/i.test(pathParts[0])
-    );
+    (pathParts.length === 1 && /\.html$/i.test(pathParts[0]));
 
-  // Определяем slug теста
+  var SERVICE_TEST_SLUGS = [
+    "citcizi",
+    "cynology",
+    "dch",
+    "director",
+    "doznanie",
+    "expert",
+    "gai",
+    "htab",
+    "iaz",
+    "itc",
+    "obchee",
+    "okpo",
+    "ooop",
+    "ppsp",
+    "sledctvie",
+    "til",
+    "ubep",
+    "unk",
+    "urls",
+    "uup",
+    "uur",
+    "uvm"
+  ];
+
+  var SERVICE_TEST_IMAGES = {
+    fire: "img_fire_test.jpg",
+    citcizi: "imgService/img_citcizi.jpg",
+    cynology: "imgService/img_cinology.jpg",
+    dch: "imgService/img_dch.jpg",
+    director: "imgService/img_gerbMVD.jpg",
+    doznanie: "imgService/img_doznanie.jpg",
+    expert: "imgService/img_expert.jpg",
+    gai: "imgService/img_gai.jpg",
+    htab: "imgService/img_htab.jpg",
+    iaz: "imgService/img_ooop.jpg",
+    itc: "imgService/img_itc.jpg",
+    obchee: "imgService/img_gerbMVD.jpg",
+    okpo: "imgService/img_ooop.jpg",
+    ooop: "imgService/img_ooop.jpg",
+    ppsp: "imgService/img_ppsp.jpg",
+    sledctvie: "imgService/img_sledstvie.jpg",
+    til: "imgService/img_til.jpg",
+    ubep: "imgService/img_ubep.jpg",
+    unk: "imgService/img_unk.jpg",
+    urls: "imgService/img_urls.jpg",
+    uup: "imgService/img_ooop.jpg",
+    uur: "imgService/img_uur.jpg",
+    uvm: "imgService/img_uvm.jpg"
+  };
+
   var TEST_SLUG;
 
-  if (isRootTestPage) {
+  if (isServiceTestPage) {
+    var requestedSlug = new URLSearchParams(
+      window.location.search
+    ).get("test");
+
+    TEST_SLUG = requestedSlug
+      ? requestedSlug.toLowerCase()
+      : "";
+
+    if (!SERVICE_TEST_SLUGS.includes(TEST_SLUG)) {
+      TEST_SLUG = "";
+    }
+
+  } else if (isRootTestPage) {
     if (pathParts.length === 1) {
       TEST_SLUG = pathParts[0].replace(/\.html$/i, "");
     } else {
       TEST_SLUG = "fire";
     }
+
   } else {
     TEST_SLUG = pathParts[pathParts.length - 1];
   }
 
-  // Для огневой подготовки сохраняем прежний идентификатор
   var TEST_NAME_URL = TEST_SLUG === "fire"
     ? "Ognevaya-podgotovka"
     : TEST_SLUG;
 
-  // Определяем расположение общего JSON
+  var testImage = document.querySelector(".img_title");
+  if (testImage) {
+    testImage.src = SERVICE_TEST_IMAGES[TEST_SLUG] || "";
+  }
+
   var JSON_FILE_URL = new URL(
-    isRootTestPage
-      ? "tests-import-all.json"
-      : "../tests-import-all.json",
+    isRootTestPage ? "tests-export.json" : "../tests-export.json",
     window.location.href
   ).href;
 
@@ -563,7 +624,9 @@
   function launchTest() {
     var script = document.createElement("script");
 
-    script.src = "../test-script.js" || "test-script.js";
+    script.src = isRootTestPage
+      ? "test-script.js"
+      : "../test-script.js";
 
     script.onerror = function () {
       showError("Не удалось загрузить test-script.js.");
@@ -574,6 +637,14 @@
 
   // Запуск теста
   async function start() {
+    // Проверяем направление тестирования
+    if (isServiceTestPage && !TEST_SLUG) {
+      throw new Error(
+        "Не указано направление тестирования или оно не существует. " +
+        "Вернитесь на страницу выбора служебной подготовки."
+      );
+    }
+
     var data = null;
     var result = null;
     var source = "";

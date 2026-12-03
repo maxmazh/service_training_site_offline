@@ -2,12 +2,12 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>Госавтоинспекция</title>
+  <title>Служебная подготовка</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="stylesheet" href="../reset.css">
-  <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../test-style.css">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="test-style.css">
 </head>
 <body>
 <main class="test-main">
@@ -15,7 +15,7 @@
   <!-- ЭКРАН 1: РЕГИСТРАЦИЯ -->
   <div id="screen-reg" class="card">
     <h1 id="test-title">Тест</h1>
-    <img class="img_title" src="../gai/img_gai.jpg" alt="служебная подготовка">
+    <img class="img_title" src="imgService/img_gerbMVD.jpg" alt="служебная подготовка">
     <div id="test-instr" class="heading"> <strong>Инструкция</strong> <br><br><b>1. Заполните форму регистрации</b> для прохождения тестирования <br>ФИО вводим полностью, без сокращений
       <br><br>2. Время на выполнения теста <b>20 минут</b> <br><br>3. Оценка <b>удовлетворительно</b> выставляется, если будет дано не менее 16 правильных ответов, иначе <b>неудовлетворительно</b>
       <br><br>4. Повторно проходить тестирование <b>ЗАПРЕЩЕНО</b></div>
@@ -27,6 +27,7 @@
     <select id="org"></select>
     <div class="row-buttons">
       <button id="btn-start">Начать тестирование</button>
+      <a href="index.html" class="btn-home" style="font-size: 15px; border-radius: 4px;">🏠 На главную</a>
       <span id="reg-error" class="bad-text"></span>
     </div>
   </div>
@@ -60,15 +61,15 @@
     <div id="result-body"></div>
     <div class="row-buttons">
       <button id="btn-again">Пройти ещё раз</button>
-      <a class="btn-home" href="../index.html">На главную</a> 
+      <a class="btn-home" href="index.html">На главную</a> 
     </div>
   </div>
 
 </main>
 
-<script type="module" src="../firebase.js"></script>
-<script type="module" src="../supabase.js"></script>
-<script src="../questions-loader.js"></script>
+<script type="module" src="firebase.js"></script>
+<script type="module" src="supabase.js"></script>
+<script src="questions-loader.js"></script>
 
 </body>
 </html>

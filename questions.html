@@ -9,24 +9,28 @@
     <link rel="stylesheet" href="style.css">
     <style>
         [hidden] { display: none !important; }
-        main { padding: 35px 25px; max-width: 1500px; margin: 0 auto; font-weight: 600;}
+        main { padding: 35px 25px 10px; max-width: 1500px; margin: 0 auto; font-weight: 600;}
         h1 { margin-bottom: 25px; }
-        button, a { font-weight: 600; }
-        .panel { background: #fff; border: 2px solid #ddd; border-radius: 8px; padding: 18px; }
+        button, a { width:100%; padding:12px; background:#2c7be5; color:#fff; font-weight: 600; border:0; border-radius:6px; cursor: pointer; }
+        .panel { background: #F2F3EF; border: 2px solid #F2F3EF; border-radius: 8px; padding: 18px; }
         #login-panel { max-width: 420px; margin: 50px auto; }
         #login-panel input { display: block; width: 100%; margin: 12px 0; padding: 12px; box-sizing: border-box; }
-        .admin-layout { display: grid; grid-template-columns: 240px minmax(280px, 1fr) minmax(300px, 1fr);
-            gap: 16px; align-items: start; }
+        .admin-layout { display: grid; grid-template-columns: 240px minmax(280px, 1fr) minmax(300px, 1fr); gap: 8px;
+            align-items: stretch; height: calc(105vh - 220px); min-height: 500px; }
+        .admin-layout > .panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+        .details-panel { position: sticky; top: 10px; }
         .panel h2 { font-size: 18px; margin: 0 0 15px; }
         .item-button {
             display: block; width: 100%; text-align: left; padding: 10px; margin-bottom: 7px; border: 1px solid #ddd;
             border-radius: 5px; background: #fff; color: #222; cursor: pointer; font-size: 14px;
         }
         .item-button:hover { background: #f2f5f8; }
+        #tests-list { width:100%; padding:10px 6px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px; background:#fff; font-family: 'Montserrat'; font-size: 10px; font-weight: 600; }
+        option { font-weight: 600; }
         .group-actions { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
         .group-actions button, #btn-move-group-up, #btn-move-group-down { width: 100%; padding: 9px; cursor: pointer; }
         #btn-move-group-up { margin-bottom: 7px ;}
-        .group-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .group-actions button:disabled, #btn-move-group-up:disabled, #btn-move-group-down:disabled { opacity: 0.45; cursor: not-allowed; }
         .group-editor { padding: 12px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 6px; background: #f8f9fa; }
         .group-editor h3 { font-size: 16px; margin: 0 0 12px; }
         .group-editor label { display: block; margin: 10px 0 5px; font-size: 13px; }
@@ -51,15 +55,19 @@
         .answer-editor input[type="text"] { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px; }
         .answer-editor input[type="radio"] { width: 18px; height: 18px; }
         .answer-editor button { padding: 6px; background: #d9505d; color: #fff; border: none; border-radius: 5px; font-size: 21px; }
-        .editor-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+        .editor-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .editor-note { margin-top: 12px; font-size: 12px; color: #777; }
-        @media (max-width: 950px) { .admin-layout {
-                grid-template-columns: 1fr 1fr; }
-            .details-panel { grid-column: 1 / -1; }}
-        @media (max-width: 600px) { main {
-                padding: 20px 12px; }
-            .admin-layout { grid-template-columns: 1fr; }
-            .details-panel { grid-column: auto; }}
+        @media (max-width: 950px) {
+            .admin-layout { grid-template-columns: 1fr 1fr; height: auto; min-height: 0; }
+            .admin-layout > .panel { max-height: 70vh; }
+            .details-panel { grid-column: 1 / -1; position: static; max-height: none !important; }
+        }
+        @media (max-width: 600px) {
+            main { padding: 20px 12px; }
+        .admin-layout { grid-template-columns: 1fr; height: auto; min-height: 0; }
+        .admin-layout > .panel { max-height: 65vh; }
+        .details-panel { grid-column: auto; max-height: none !important; }
+        }    
     </style>
 </head>
 <body>
@@ -77,7 +85,7 @@
             <input type="password" id="login-password" placeholder="Пароль" autocomplete="current-password" required>
             <button type="submit">Войти</button>
         </form>
-        <p id="login-message"></p>
+        <p id="login-message" style="margin-top: 20px;"></p>
     </section>
     <!-- Административная часть -->
     <section id="admin-app" hidden>
@@ -86,13 +94,20 @@
                 <span id="admin-email" class="muted"></span>
                 <p id="status">Загрузка данных...</p>
             </div>
-            <button id="btn-logout" class="secondary">Выйти</button>
+            <div style="display: flex; gap: 12px;">
+                <a id="btn-home" class="btn-home" href="index.html" style="font-size: 14px;">На главную</a>
+                <a href="results.html" class="btn-home" style="width: auto; font-size: 14px;">Результаты</a>
+                <button id="btn-logout" class="secondary" style="width: auto; background-color: #6c757d; ">Выйти</button>
+            </div>
         </div>
         <div class="admin-layout">
             <!-- Тесты и группы -->
             <section class="panel">
                 <h2>Тесты</h2>
-                <div id="tests-list">Загрузка...</div>
+                <label for="tests-list" class="muted" style="display:block; margin-bottom:8px;">Выберите направление:</label>
+                <select id="tests-list">
+                    <option value="">Загрузка тестов...</option>
+                </select>
                 <div style="margin-top: 12px;">
                     <button id="btn-export-json" type="button">↓ Экспортировать все тесты в JSON</button>
                 </div>
@@ -116,6 +131,7 @@
                         <button type="button" id="btn-cancel-group" class="secondary">Отмена</button>
                     </div>
                 </div>
+                <hr style="margin: 18px 0;">
                 <div id="groups-list">
                     <p class="muted">Выберите тест</p>
                 </div>
@@ -183,6 +199,16 @@
     let editingQuestion = null;
     let editingAnswers = [];
     let editingIsNew = false;
+    let availableTests = [];
+
+    testsList.addEventListener("change", function () {
+        const selectedTest = availableTests.find(function (test) {
+            return test.id === testsList.value;
+        });
+        if (selectedTest) {
+            selectTest(selectedTest);
+        }
+    });
 
     function showLogin(message) {
         loginPanel.hidden = false;
@@ -533,45 +559,41 @@
             setStatus("Ошибка загрузки тестов: " + error.message, true);
             return;
         }
+        availableTests = data || [];
         testsList.innerHTML = "";
-        if (!data || data.length === 0) {
+        if (availableTests.length === 0) {
             testsList.innerHTML =
-                '<p class="muted">Доступных тестов нет</p>';
+                '<option value="">Доступных тестов нет</option>';
             setStatus("Тесты не найдены.", false);
             return;
         }
-        data.forEach(function (test) {
-            const button = document.createElement("button");
-            button.className = "item-button";
-            button.textContent = test.name;
-            button.addEventListener("click", function () {
-                selectTest(test, button);
-            });
-            testsList.appendChild(button);
+        availableTests.forEach(function (test) {
+            const option = document.createElement("option");
+            option.value = test.id;
+            option.textContent = test.name;
+            testsList.appendChild(option);
         });
         setStatus("Тесты загружены.", false);
         // Автоматически выбираем первый тест
-        const firstButton = testsList.querySelector("button");
-        if (firstButton) firstButton.click();
+        selectTest(availableTests[0]);
     }
 
     // Выбор теста и загрузка групп
-    async function selectTest(test, button, preferredGroupId = null) {
+    async function selectTest(test, preferredGroupId = null) {
         currentTestId = test.id;
+        testsList.value = test.id;
         currentGroupId = null;
         currentGroup = null;
         currentQuestions = [];
         currentAnswers = [];
-
+        editingQuestion = null;
+        editingAnswers = [];
+        editingIsNew = false;
+        closeGroupEditor();
         btnEditGroup.disabled = true;
         btnDeleteGroup.disabled = true;
         btnMoveGroupUp.disabled = true;
         btnMoveGroupDown.disabled = true;
-
-        testsList.querySelectorAll("button").forEach(function (item) {
-            item.classList.remove("selected");
-        });
-        button.classList.add("selected");
         groupsList.innerHTML = "<p class='muted'>Загрузка групп...</p>";
         questionsList.innerHTML = "<p class='muted'>Выберите группу</p>";
         questionDetails.innerHTML = "<p class='muted'>Выберите вопрос</p>";
@@ -582,7 +604,8 @@
             .order("sort_order");
         if (error) {
             console.error(error);
-            groupsList.textContent = "Ошибка загрузки групп: " + error.message;
+            groupsList.textContent =
+                "Ошибка загрузки групп: " + error.message;
             return;
         }
         groupsList.innerHTML = "";
@@ -782,7 +805,7 @@
             '<button type="button" id="btn-add-answer" class="secondary">' +
             '+ Добавить вариант ответа</button>' +
             '<div class="editor-actions">' +
-            '<button type="button" id="btn-save-draft">Применить изменения</button>' +
+            '<button type="button" id="btn-save-draft" style="background-color: #228b22d4">Применить изменения</button>' +
             '<button type="button" id="btn-delete-question" class="danger">' +
             'Удалить вопрос</button>' +
             '</div>' +
@@ -1015,11 +1038,11 @@
             closeGroupEditor();
             setStatus("Группа успешно сохранена.", false);
             // Перезагружаем список групп
-            const selectedTestButton = testsList.querySelector("button.selected");
-            if (selectedTestButton) {
-                selectedTestButton.click();
-            }
-        } catch (error) {
+            const preferredGroupId = currentGroupId;
+            await selectTest(
+                { id: currentTestId },
+                preferredGroupId
+            );        } catch (error) {
             console.error("Ошибка сохранения группы:", error);
             setStatus(error.message || "Не удалось сохранить группу.", true);
         } finally {
@@ -1052,14 +1075,7 @@
             closeGroupEditor();
             currentGroup = null;
             currentGroupId = null;
-            const selectedTestButton =
-                testsList.querySelector("button.selected");
-            if (selectedTestButton) {
-                await selectTest(
-                    { id: currentTestId },
-                    selectedTestButton
-                );
-            }
+            await selectTest({ id: currentTestId });            
             setStatus(
                 "Группа «" + groupName +
                 "» успешно удалена. Удалено вопросов: " +
@@ -1085,8 +1101,6 @@
         }
         const groupId = currentGroup.id;
         const groupName = currentGroup.name;
-        const selectedTestButton =
-            testsList.querySelector("button.selected");
         btnMoveGroupUp.disabled = true;
         btnMoveGroupDown.disabled = true;
         setStatus("Перемещаем группу выше...", false);
@@ -1098,7 +1112,6 @@
             }
             await selectTest(
                 { id: currentTestId },
-                selectedTestButton,
                 groupId
             );
             setStatus(
@@ -1113,7 +1126,6 @@
             );
             await selectTest(
                 { id: currentTestId },
-                selectedTestButton,
                 groupId
             );
         }
@@ -1126,8 +1138,6 @@
         }
         const groupId = currentGroup.id;
         const groupName = currentGroup.name;
-        const selectedTestButton =
-            testsList.querySelector("button.selected");
         btnMoveGroupUp.disabled = true;
         btnMoveGroupDown.disabled = true;
         setStatus("Перемещаем группу ниже...", false);
@@ -1139,7 +1149,6 @@
             }
             await selectTest(
                 { id: currentTestId },
-                selectedTestButton,
                 groupId
             );
             setStatus(
@@ -1154,7 +1163,6 @@
             );
             await selectTest(
                 { id: currentTestId },
-                selectedTestButton,
                 groupId
             );
         }

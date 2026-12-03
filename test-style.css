@@ -1,25 +1,9 @@
 * { box-sizing: border-box; }
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  margin: 0;
-  background: #f4f6f8;
-  color: #222;
-}
-
-.test-main {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 16px;
-}
+body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+.test-main { max-width: 860px; margin: 0 auto; padding: 16px; }
 
 /* .wrap { max-width: 860px; margin: 0 auto; padding: 16px; } */
-.card {
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0,0,0,.1);
-  padding: 20px;
-  margin-bottom: 16px;
-}
+.card { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.1); padding: 20px; margin-bottom: 16px; }
 h1 { font-size: 22px; margin: 0 0 12px; }
 h2 { font-size: 18px; margin: 0 0 10px; }
 hr { border: 0; border-top: 1px solid #eee; margin: 14px 0; }
@@ -75,9 +59,9 @@ button:disabled { background: #b0b8c1; cursor: not-allowed; }
   height: 100%; width: 0;
   background: #2c7be5; transition: width .25s ease;
 }
-
 /* --- Вопрос --- */
-.q {margin-top: 20px; }
+.q { margin-top: 20px; }
+details .q { margin-top: 10px; padding: 10px 20px; background-color: #5959591c; border-radius: 10px; }
 .q-text { font-size: 17px; line-height: 1.45; font-weight: bold; }
 .ans {
   display: block; padding: 10px 12px;
