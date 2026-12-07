@@ -166,7 +166,8 @@ function readAllResults() {
         .filter(f => /^results(_\d+)?\.csv$/.test(f))
         .sort((a, b) => {
             // results.csv первым, потом по номеру
-            const na = a.match(/_(\d+)/); const nb = b.match(/_(\d+)/);
+            const na = a.match(/_(\d+)/); 
+            const nb = b.match(/_(\d+)/);
             const va = na ? parseInt(na[1]) : 0;
             const vb = nb ? parseInt(nb[1]) : 0;
             return va - vb;
@@ -204,6 +205,32 @@ function readAllResults() {
     }
     return rows;
 }
+// Проверка повторной регистрации по ФИО
+app.get('/api/check-user', (req, res) => {
+    try {
+        const fio = String(req.query.fio || '').trim().toLowerCase();
+        const testName = String(req.query.test || '').trim().toLowerCase();
+        if (fio.length < 3 || !testName) {
+            return res.status(400).json({
+                error: 'Некорректное ФИО'
+            });
+        }
+        const rows = readAllResults();
+        const registered = rows.some(row =>
+            String(row.fio || '').trim().toLowerCase() === fio &&
+            String(row.test || '').trim().toLowerCase() === testName
+        );
+        res.json({
+            status: 'ok',
+            registered: registered
+        });
+    } catch (err) {
+        console.error('Ошибка проверки ФИО:', err.message);
+        res.status(500).json({
+            error: 'Ошибка проверки регистрации'
+        });
+    }
+});
 
 app.get('/api/results', (req, res) => {
     try {

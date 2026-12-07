@@ -108,8 +108,9 @@
   // ====== РЕГИСТРАЦИЯ ======
   function initRegScreen() {
     $("test-title").textContent = test.Name || "Тест";
-    var orgSel = $("org");
-    orgSel.innerHTML = '<option value="">— выберите —</option>';
+    // var orgSel = $("по области");
+    // var orgSel = $("org");
+    // orgSel.innerHTML = '<option value="">— выберите —</option>';
     var regParam = (test.InitialParameters || []).find(function (p) {
       return p.ParameterType === 110;
     });
@@ -118,19 +119,49 @@
         var o = document.createElement("option");
         o.value = v;
         o.textContent = v;
-        orgSel.appendChild(o);
+        // orgSel.appendChild(o);
       });
     }
   }
 
-  function startTest() {
+  async function startTest() {
     var fio = $("fio").value.trim();
-    var org = $("org").value;
+    var org = "по области";
+    // var org = $("org").value;
     var err = $("reg-error");
     err.textContent = "";
-    if (fio.length < 3) { err.textContent = "Введите ФИО полностью."; return; }
-    if (!org) { err.textContent = "Выберите территориальный орган."; return; }
-
+    if (fio.length < 3) {err.textContent = "Введите ФИО полностью.";
+      return;
+    }
+    if (!org) {
+      err.textContent = "Выберите территориальный орган.";
+      return;
+    }
+    // Проверяем ФИО, если локальный сервер доступен
+    var localAvailable = await checkLocalServer();
+    if (localAvailable) {
+      try {
+        var response = await fetch(
+          "/api/check-user?fio=" + encodeURIComponent(fio.trim()) +
+          "&test=" + encodeURIComponent(test.Name || ""),
+          { cache: "no-store" }
+        );
+        var data = await response.json();
+        if (!response.ok || data.status !== "ok") {
+          throw new Error(data.error || "Ошибка проверки ФИО");
+        }
+        if (data.registered) {
+          err.textContent =
+            "Пользователь с таким ФИО уже проходил тестирование. Повторная регистрация запрещена.";
+          return;
+        }
+      } catch (error) {
+        console.error("Ошибка проверки ФИО:", error);
+        err.textContent =
+          "Не удалось проверить ФИО на локальном сервере. Попробуйте ещё раз.";
+        return;
+      }
+    }
     state.fio = fio;
     state.org = org;
     state.questions = buildQuestions();
@@ -333,6 +364,7 @@
     var finishedAt = Date.now();
     var spentSec = Math.round((finishedAt - state.startedAt) / 1000);
     var record = {
+      testName: test.Name || "Неизвестный тест",
       fio: state.fio,
       org: state.org,
       score: score,
@@ -663,6 +695,7 @@
       "</div>" +
       // --- Информация о тесте ---
       '<div class="muted_inf" style="margin-top:12px">' +
+        "Тест: " + escapeHtml(rec.testName) + "<br>" +
         "ФИО: " + escapeHtml(rec.fio) + "<br>" +
         "Орган: " + escapeHtml(rec.org) + "<br>" +
         "Начало: " + new Date(rec.startedAt).toLocaleString() + "<br>" +
